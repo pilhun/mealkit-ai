@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aichat</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script defer src="/assets/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap navigation">
+      <a href="/ui/home" class="brand">aichat<span>.</span></a>
+      <nav aria-label="주 메뉴">
+        <a href="/ui/home" data-nav>홈</a><a href="/ui/chat" data-nav>AI 채팅</a><a href="/ui/board" data-nav>게시판</a><a href="/ui/items" data-nav>상품 관리</a>
+        <a href="/ui/mealkit" data-nav>밀키트</a>
+      </nav>
+      <button type="button" class="secondary account-button" id="account-button">로그인</button>
+    </div>
+  </header>
+  <main id="home" hidden>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>궁금한 순간,<br><em>AI에게 물어보세요.</em></h1>
+          <p>AI와 대화하고, 게시글과 상품을 한곳에서 관리하세요.</p>
+          <a href="/ui/chat" class="button">AI 채팅 시작 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+          <div class="art-window">
+            <div class="art-top"><i></i><i></i><i></i></div>
+            <div class="art-question"><i></i><i></i></div>
+            <div class="art-answer"><i></i><i></i><i></i></div>
+          </div>
+          <div class="art-spark">✦</div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap feature-section" aria-labelledby="feature-title">
+      <h2 id="feature-title">무엇을 할까요?</h2>
+      <div class="features">
+        <a class="feature chat-card" href="/ui/chat"><span class="feature-icon" aria-hidden="true">✦</span><h3>AI 채팅</h3><p>질문을 입력하고 AI의 답변을 받아보세요.</p><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="feature board-card" href="/ui/board"><span class="feature-icon" aria-hidden="true">≡</span><h3>게시판</h3><p>게시글을 읽고 새로운 글을 작성하세요.</p><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="feature item-card" href="/ui/items"><span class="feature-icon" aria-hidden="true">▦</span><h3>상품 관리</h3><p>상품을 등록하고 가격과 요율을 관리하세요.</p><span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <main id="chat" class="wrap page" hidden>
+    <div class="work-heading">
+      <h1>AI 채팅</h1>
+      <p id="chat-intro">질문을 입력하면 AI가 답변합니다.</p>
+    </div>
+    <section class="panel chat-panel" aria-label="대화">
+      <div id="messages" role="log" aria-label="대화 내역">
+        <div class="chat-empty" id="chat-empty">
+          <span class="feature-icon" aria-hidden="true">✦</span>
+          <h2>어떤 도움이 필요하세요?</h2>
+          <div class="prompt-list" aria-label="예시 질문">
+            <button type="button" class="secondary" data-prompt="회의 안건 초안을 작성해 줘.">회의 안건 작성</button>
+            <button type="button" class="secondary" data-prompt="업무 우선순위를 정하는 방법을 알려 줘.">업무 우선순위 정리</button>
+          </div>
+        </div>
+      </div>
+      <form id="chat-form">
+        <label for="question">질문</label><textarea id="question" name="question" required maxlength="4000" rows="3" placeholder="무엇이 궁금한가요?"></textarea>
+        <div class="composer-actions">
+          <span id="question-count" class="muted" aria-hidden="true">0 / 4,000</span>
+          <button class="button" type="submit">보내기</button>
+        </div>
+        <p role="status" id="chat-status" class="status"></p>
+      </form>
+    </section>
+  </main>
+  <main id="records" class="wrap page" hidden>
+    <div class="page-heading">
+      <div class="work-heading"><h1 id="records-title"></h1><p id="records-intro"></p></div>
+      <button type="button" class="button" id="add-record"></button>
+    </div>
+    <p role="status" class="status" id="records-status"></p>
+    <div id="record-list" class="record-list"></div>
+    <div class="actions pagination" id="record-pages" hidden>
+      <button type="button" class="secondary" id="previous-page">이전</button>
+      <span id="page-number" class="muted"></span>
+      <button type="button" class="secondary" id="next-page">다음</button>
+    </div>
+    <dialog id="record-dialog" aria-labelledby="dialog-title">
+      <form id="record-form">
+        <h2 id="dialog-title"></h2>
+        <div id="record-fields"></div>
+        <p role="status" class="status" id="form-status"></p>
+        <div class="actions"><button type="button" class="secondary" id="close-dialog">닫기</button><button class="button" id="save-record" type="submit">저장</button></div>
+      </form>
+    </dialog>
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-target">
+      <form id="delete-form">
+        <h2 id="delete-title"></h2>
+        <p id="delete-target"></p>
+        <p role="status" id="delete-status" class="status"></p>
+        <div class="actions">
+          <button type="button" class="secondary" id="cancel-delete" autofocus>취소</button>
+          <button type="submit" class="danger">삭제</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form id="login-form">
+      <h2 id="login-title">로그인</h2>
+      <label for="login-email">이메일</label><input id="login-email" name="email" type="email" autocomplete="username" required>
+      <label for="login-password">비밀번호</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <p role="status" id="login-status" class="status"></p>
+      <div class="actions"><button type="button" class="secondary" id="close-login">닫기</button><button type="submit" class="button">로그인</button></div>
+    </form>
+  </dialog>
+  <noscript>이 화면을 이용하려면 JavaScript를 활성화하세요.</noscript>
+</body>
+</html>

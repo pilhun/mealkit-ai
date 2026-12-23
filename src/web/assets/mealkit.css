@@ -1,0 +1,211 @@
+/* 밀키트 화면 전용 모양 (공통 모양은 site.css) */
+
+/* 1. 위쪽 메뉴와 화면 한 칸 */
+.mealkit .brand { font-size: 23px; letter-spacing: -.05em; }
+.mealkit .navigation { min-height: 64px; gap: 8px clamp(16px, 4vw, 48px); }
+.mealkit nav { gap: clamp(14px, 3vw, 32px); }
+.mk-view { padding-block: 24px 36px; }
+.mk-view h1 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.05em; }
+.mk-view h1:focus { outline: 0; }
+.mk-view h1 + .muted { margin-top: 6px; line-height: 1.6; }
+.mk-view > .panel { margin-top: 14px; }
+.mk-small { margin-top: 14px; font-size: 14px; line-height: 1.6; }
+.mk-notice { font-size: 13px; color: var(--muted); }
+.status { min-height: 0; }
+
+/* 2. AI 추천 입력칸 */
+.mk-form { display: grid; gap: 14px; }
+.mk-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mk-form label, .mk-dialog label, .mk-pick { display: grid; gap: 6px; font-weight: 650; font-size: 15px; }
+.mk-form input, .mk-form select, .mk-form textarea, .mk-dialog input, .mk-cook-form input, .mk-pick select {
+  font: inherit; font-weight: 400; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; background: #fff; color: inherit; }
+.mk-form textarea { resize: vertical; }
+.mk-form .mk-check { display: flex; align-items: center; gap: 8px; justify-self: start; min-height: 32px; }
+.mk-form .mk-check input { width: 20px; min-height: 20px; height: 20px; margin: 0; }
+.mk-more summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: 15px; padding-block: 4px; }
+.mk-more label { margin-top: 12px; }
+#recommend-submit { justify-self: end; min-width: 180px; }
+#recommend-again { margin-top: 14px; }
+
+/* 3. 추천 결과 카드와 자세히 보기 카드 */
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 14px; }
+.pick-grid:empty { display: none; }
+.kit-card { min-width: 0; display: grid; align-content: start; gap: 10px; overflow-wrap: anywhere; }
+.kit-card h3 { font-size: 20px; }
+.kit-photo { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: #e9f7f5; font-size: 48px; overflow: hidden; }
+.kit-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kit-card .kit-photo { aspect-ratio: 5 / 2; border-radius: 12px; }
+.pick-card { border: 1px solid var(--accent); border-radius: 18px; padding: 16px; box-shadow: 0 6px 20px #00657314; }
+.pick-reason { white-space: pre-line; background: #e9f7f5; border-radius: 10px; padding: 10px 12px; line-height: 1.55; }
+.kit-price { font-size: 17px; color: var(--accent); font-weight: 700; }
+.kit-line { color: var(--muted); font-size: 14px; }
+.kit-card .kit-line { font-size: 15px; color: inherit; font-weight: 600; }
+.kit-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-tag { background: #e9f7f5; color: #005b61; border-radius: 8px; padding: 4px 8px; font-size: 13px; }
+.kit-allergens { color: var(--muted); line-height: 1.5; font-size: 15px; }
+.kit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.promo-button { display: none; }
+.is-admin .promo-button { display: inline-flex; }
+.mk-tip { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: #fffbea; border: 1px solid #f0d58c; line-height: 1.6; }
+.mk-tip p, .mk-msg p { white-space: pre-line; }
+.mk-tip .mk-notice, .mk-msg .mk-notice { margin-top: 4px; }
+
+/* 4. 상품 보기: 분류 버튼과 작은 카드 */
+.kit-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.kit-filter { border: 1px solid var(--line); border-radius: 999px; background: #fff; color: inherit; padding: 8px 14px; min-height: 40px; font-size: 14px; font-weight: 650; }
+.kit-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kit-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.kit-small { display: grid; align-content: start; gap: 4px; padding: 0 0 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: inherit; text-align: left; overflow: hidden; }
+.kit-small:hover { border-color: var(--accent); }
+.kit-small > strong, .kit-small > span { padding-inline: 12px; }
+.kit-small > strong { margin-top: 6px; font-size: 16px; }
+#kit-more, #kit-retry { margin-top: 14px; }
+.photo-credits { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.photo-credits summary { cursor: pointer; }
+.photo-credits a { text-decoration: underline; }
+
+/* 5. 조리 도우미 */
+.mk-cook { display: grid; gap: 12px; }
+.mk-pick { max-width: 360px; }
+.mk-log { display: grid; gap: 10px; max-height: min(46vh, 420px); overflow-y: auto; }
+.mk-log:empty { display: none; }
+.mk-msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.mk-who { font-size: 13px; font-weight: 700; color: var(--muted); }
+.mk-me { justify-self: end; background: var(--accent); color: #fff; }
+.mk-me .mk-who { color: #c4f2ef; }
+.mk-ai { justify-self: start; background: #f0f4f8; }
+.mk-cook-form { display: flex; gap: 8px; }
+.mk-cook-form .button { flex-shrink: 0; white-space: nowrap; }
+
+/* 6. 한눈에 비교 막대그래프 */
+.chart-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.chart-tab[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.kit-chart { display: grid; gap: 8px; }
+.chart-row { display: grid; grid-template-columns: 150px 1fr 68px; align-items: center; gap: 10px; font-size: 14px; }
+.chart-track { background: #f0f4f8; border-radius: 6px; height: 18px; }
+.chart-bar { height: 100%; border-radius: 6px; transition: width .3s; }
+.spicy-0 { background: #9fd8cf; } .spicy-1 { background: #f5c26b; } .spicy-2 { background: #f08c4f; } .spicy-3 { background: #d64545; }
+.chart-value { text-align: right; font-weight: 650; }
+
+/* 7. 로그인·자세히 보기·홍보 문구 창 */
+.mk-dialog { border: 0; border-radius: 18px; padding: 24px; width: min(420px, calc(100% - 32px)); box-shadow: 0 22px 65px #16314f33; }
+.mk-dialog::backdrop { background: #14233d66; }
+.mk-dialog form { display: grid; gap: 14px; }
+.mk-dialog .actions { justify-content: flex-end; }
+.mk-detail { width: min(460px, calc(100% - 32px)); }
+.mk-detail .mk-notice { margin-top: 12px; }
+.mk-promo { width: min(640px, calc(100% - 32px)); }
+.mk-promo-result { display: grid; gap: 14px; }
+.mk-promo-box { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.mk-promo-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mk-promo-text { margin-top: 10px; white-space: pre-line; line-height: 1.65; overflow-wrap: anywhere; }
+
+/* 8. 태블릿과 휴대폰 */
+@media (max-width: 900px) { .kit-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .mealkit .navigation nav { justify-content: space-between; gap: 6px; font-size: 14px; }
+  .mealkit .brand { font-size: 21px; }
+  .mk-view { padding-block: 16px 24px; }
+  .mk-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-form, .mk-cook { padding: 16px; }
+  .mk-form label { font-size: 14px; }
+  #recommend-submit { justify-self: stretch; }
+  .kit-filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .kit-filter { flex-shrink: 0; }
+  .pick-card { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 12px; padding: 12px; }
+  .pick-card > * { grid-column: 1 / -1; }
+  .pick-card > .kit-photo { grid-column: 1; grid-row: 1 / span 3; aspect-ratio: 1; }
+  .pick-card > h3, .pick-card > .kit-price, .pick-card > .kit-line { grid-column: 2; }
+  .pick-card > h3 { grid-row: 1; font-size: 18px; }
+  .pick-card > .kit-price { grid-row: 2; }
+  .pick-card > .kit-line { grid-row: 3; }
+  .pick-card > .kit-tags { display: none; }
+  .chart-row { grid-template-columns: 116px 1fr 58px; font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .kit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kit-small .kit-photo { aspect-ratio: 16 / 9; }
+  .kit-small > strong, .kit-small > span { padding-inline: 10px; }
+  .kit-small > strong { font-size: 15px; }
+  .kit-small .kit-line { font-size: 13px; }
+}
+
+/* 9. "따뜻한 식탁" 디자인: 색·제목 글꼴·접시 사진 (색을 바꿀 때는 아래 변수만 고칩니다) */
+@font-face { font-family: "Jua"; src: url("fonts/jua-korean-400.woff2") format("woff2"); font-display: swap; }
+.mealkit {
+  --accent: #c2412b; --accent-dark: #9e3220; --muted: #75604f; --line: #eadccb;
+  --page: #fff7ec; --soft: #ffeedb; --soft-text: #7a3414; --shadow: #8a4a1f1c;
+  min-height: 100vh; background: var(--page); color: #3a2418; }
+.mealkit h1, .mealkit h2, .mealkit h3, .mealkit .brand, .kit-small > strong {
+  font-family: "Jua", "Malgun Gothic", sans-serif; font-weight: 400; letter-spacing: -.01em; }
+.mealkit :focus-visible { outline-color: var(--soft-text); }
+
+/* 9-1. 위쪽 메뉴와 버튼 */
+.mealkit .site-header { background: var(--page); border: 0; }
+.mealkit .brand { color: var(--accent); font-size: 27px; }
+.mealkit nav { gap: 4px; }
+.mealkit nav a { padding: 9px 16px; border-radius: 99px; }
+.mealkit nav a:hover { background: var(--soft); }
+.mealkit nav a[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: none; }
+.mealkit .button, .mealkit .secondary { border-radius: 99px; }
+.mealkit .button:hover { background: var(--accent-dark); }
+.mealkit .secondary { color: inherit; }
+.mealkit .secondary:hover { background: var(--soft); }
+.mealkit .chart-tab[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* 9-2. 첫 화면: 제목과 접시 사진, 대표 상품 줄 */
+.mk-hero { display: flex; justify-content: space-between; align-items: center; min-height: 200px; }
+.mk-hero h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.15; }
+.mk-hero .muted { margin-top: 10px; font-size: 17px; line-height: 1.6; word-break: keep-all; }
+.mk-plates { display: flex; align-items: center; flex: none; }
+.mk-plates img { width: 140px; height: 140px; border: 7px solid #fff; border-radius: 50%; object-fit: cover; box-shadow: 0 12px 28px #7a3b1a38; }
+.mk-plates img:nth-child(2) { position: relative; width: 196px; height: 196px; margin-inline: -18px; }
+.mk-strip { margin-top: 22px; }
+.mk-strip h2 { font-size: 21px; }
+/* 추천 결과가 나오면 꾸미는 부분을 접어 결과가 바로 보이게 합니다. */
+#recommend-result:not(:empty) ~ .mk-strip, #view-recommend:has(#recommend-result:not(:empty)) .mk-plates { display: none; }
+#view-recommend:has(#recommend-result:not(:empty)) .mk-hero { min-height: 0; }
+
+/* 9-3. 카드와 창 */
+.mealkit .panel, .pick-card { border: 0; border-radius: 26px; background: #fff; box-shadow: 0 10px 34px var(--shadow); }
+.kit-small { border: 0; border-radius: 22px; box-shadow: 0 6px 20px var(--shadow); transition: transform .2s, box-shadow .2s; }
+.kit-small:hover { transform: translateY(-4px); box-shadow: 0 12px 28px #8a4a1f33; }
+.kit-small > strong { font-size: 18px; }
+.kit-filter { border-color: transparent; box-shadow: 0 2px 8px var(--shadow); }
+.kit-photo, .pick-reason, .kit-tag { background: var(--soft); }
+.kit-tag, .pick-reason { color: var(--soft-text); }
+.kit-card .kit-photo { border-radius: 18px; }
+.mk-tip { border-radius: 18px; }
+.mk-ai, .chart-track { background: #f8efe3; }
+.mk-me .mk-who { color: #ffe3da; }
+.mk-dialog { border-radius: 26px; color: inherit; }
+.mk-dialog::backdrop { background: #3a241880; }
+
+/* 9-4. 넓은 화면에서는 체크칸·자세히·추천 버튼을 한 줄로 */
+@media (min-width: 701px) {
+  .mk-form { grid-template-columns: auto 1fr auto; align-items: center; column-gap: 26px; }
+  .mk-fields, #recommend-more[open] { grid-column: 1 / -1; }
+  #recommend-more[open] ~ #recommend-submit { grid-column: 3; }
+}
+@media (max-width: 960px) {
+  .mk-plates img { width: 96px; height: 96px; border-width: 5px; }
+  .mk-plates img:nth-child(2) { width: 136px; height: 136px; }
+}
+@media (max-width: 700px) {
+  .mealkit .brand { font-size: 24px; }
+  .mealkit .navigation nav { gap: 2px; }
+  .mealkit nav a { padding: 8px 10px; }
+  .mk-hero { display: block; min-height: 0; text-align: center; }
+  .mk-hero .muted { font-size: 15px; }
+  .mk-plates { justify-content: center; margin-top: 12px; }
+  .mk-plates img { width: 86px; height: 86px; border-width: 4px; }
+  .mk-plates img:nth-child(2) { width: 120px; height: 120px; margin-inline: -11px; }
+  .mk-strip .kit-list { display: flex; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 14px; scrollbar-width: none; }
+  .mk-strip .kit-small { flex: 0 0 168px; }
+  .kit-small > strong { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .mealkit .navigation nav { gap: 0; font-size: 13px; }
+  .mealkit nav a { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .kit-small { transition: none; } .kit-small:hover { transform: none; } }

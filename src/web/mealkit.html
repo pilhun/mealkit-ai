@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오끼 - 오늘의 끼니</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/mealkit.css">
+  <script defer src="/assets/mealkit.js"></script>
+</head>
+<body class="mealkit">
+  <header class="site-header">
+    <div class="wrap navigation">
+      <a href="#recommend" class="brand">오끼</a>
+      <nav aria-label="밀키트 메뉴">
+        <a href="#recommend" data-view="recommend" aria-current="page">끼니 찾기</a>
+        <a href="#kits" data-view="kits">전체 메뉴</a>
+        <a href="#cook" data-view="cook">조리 톡</a>
+        <a href="#compare" data-view="compare">비교</a>
+      </nav>
+      <button type="button" class="secondary account-button" id="mk-account">관리자 로그인</button>
+    </div>
+  </header>
+
+  <!-- 1. 관리자 로그인 창: 기존 화면과 같은 /auth/login API와 저장 위치를 씁니다. -->
+  <dialog id="mk-login" class="mk-dialog" aria-labelledby="mk-login-title">
+    <form id="mk-login-form" method="dialog">
+      <h2 id="mk-login-title">관리자 로그인</h2>
+      <p class="muted">가게 관리자 전용입니다. 끼니 찾기와 조리 톡은 로그인 없이 쓸 수 있습니다.</p>
+      <label>이메일 <input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="mk-login-status" role="status" class="status"></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="mk-login-close">닫기</button>
+        <button type="submit" class="button">로그인</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 1-1. 홍보 문구 창: 관리자가 상품 카드에서 열면 POST /mealkit/promo로 문구 2개를 만듭니다. -->
+  <dialog id="mk-promo" class="mk-dialog mk-promo" aria-labelledby="mk-promo-title">
+    <h2 id="mk-promo-title">홍보 문구</h2>
+    <p class="muted">등록된 상품 정보로만 만든 초안입니다. 올리기 전에 내용을 꼭 확인하세요.</p>
+    <p id="mk-promo-status" role="status" class="status"></p>
+    <div id="mk-promo-result" class="mk-promo-result"></div>
+    <div class="actions">
+      <button type="button" class="secondary" id="mk-promo-close">닫기</button>
+      <button type="button" class="button" id="mk-promo-retry">다시 만들기</button>
+    </div>
+  </dialog>
+
+  <!-- 1-2. 상품 자세히 보기 창: 상품 카드를 누르면 알레르기 표시와 조리 질문 버튼을 보여 줍니다. -->
+  <dialog id="mk-detail" class="mk-dialog mk-detail" aria-label="상품 자세히 보기">
+    <div id="mk-detail-body"></div>
+    <p class="mk-notice">※ 알레르기가 있다면 성분표를 꼭 확인하세요.</p>
+    <div class="actions"><button type="button" class="secondary" id="mk-detail-close">닫기</button></div>
+  </dialog>
+
+  <main class="wrap">
+    <!-- 2. AI 추천: 조건 입력 → POST /mealkit/recommend → 추천 카드 (메뉴에서 고른 화면 하나만 보입니다) -->
+    <section id="view-recommend" class="mk-view" aria-labelledby="recommend-title">
+      <div class="mk-hero">
+        <div>
+          <h1 id="recommend-title" tabindex="-1">오늘의 끼니, 오끼</h1>
+          <p class="muted">인원과 시간만 고르세요. 딱 맞는 밀키트를 AI가 찾아 드려요.</p>
+        </div>
+        <!-- 꾸미기용 음식 사진이라 화면 읽기 프로그램은 건너뜁니다. -->
+        <div class="mk-plates" aria-hidden="true">
+          <img src="/assets/kits/jajangmyeon.jpg" alt="" width="640" height="480">
+          <img src="/assets/kits/bulgogi-jeongol.jpg" alt="" width="640" height="480">
+          <img src="/assets/kits/salmon-rice.jpg" alt="" width="640" height="480">
+        </div>
+      </div>
+      <form id="recommend-form" class="panel mk-form">
+        <div class="mk-fields">
+          <label>인원
+            <select name="people" required>
+              <option value="1">1인</option><option value="2" selected>2인</option><option value="3">3인</option>
+              <option value="4">4인</option><option value="5">5인</option><option value="6">6인</option>
+            </select>
+          </label>
+          <label>조리 시간 (분 이내)
+            <input name="max_min" type="number" min="1" max="180" value="20" required>
+          </label>
+          <label>빼고 싶은 재료
+            <input name="dislikes" type="text" placeholder="예: 새우, 오이" value="새우" maxlength="200">
+          </label>
+          <label>AI 모델
+            <select name="provider"><option value="gemini" selected>Gemini</option><option value="openai">GPT</option></select>
+          </label>
+        </div>
+        <label class="mk-check"><input name="spicy_ok" type="checkbox"> 매운 것도 괜찮아요</label>
+        <details id="recommend-more" class="mk-more">
+          <summary>더 자세히 말하기</summary>
+          <label>좋아하는 것 (쉼표로 구분)
+            <input name="likes" type="text" placeholder="예: 국물, 한식" maxlength="200">
+          </label>
+          <label>한마디 요청
+            <textarea name="question" rows="2" maxlength="4000" required>퇴근하고 둘이 간단히 먹을 저녁 추천해 주세요.</textarea>
+          </label>
+        </details>
+        <button type="submit" class="button" id="recommend-submit">내 끼니 찾기</button>
+      </form>
+      <p id="recommend-status" role="status" class="status"></p>
+      <button type="button" id="recommend-again" class="secondary" hidden>조건 바꾸기</button>
+      <div id="recommend-result" class="pick-grid" aria-live="polite"></div>
+      <div id="recommend-tip" class="mk-tip" hidden></div>
+      <!-- 2-1. 첫 화면에 보이는 대표 상품 줄 (추천 결과가 나오면 숨깁니다) -->
+      <div id="kit-strip" class="mk-strip" hidden>
+        <h2>이런 끼니 어때요?</h2>
+        <div id="kit-strip-list" class="kit-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. 상품 보기: 로그인 없이 공개, 분류 버튼으로 골라 보기 -->
+    <section id="view-kits" class="mk-view" aria-labelledby="kit-list-title" hidden>
+      <h1 id="kit-list-title" tabindex="-1">골라 먹는 끼니</h1>
+      <div id="kit-filters" class="kit-filters" role="group" aria-label="상품 분류"></div>
+      <p id="kit-status" role="status" class="status"></p>
+      <div id="kit-list" class="kit-list" aria-busy="false"></div>
+      <button type="button" id="kit-more" class="secondary" hidden>상품 더 보기</button>
+      <button type="button" id="kit-retry" class="secondary" hidden>다시 불러오기</button>
+      <p class="muted mk-small">사진은 비슷한 음식 사진이며 실제 상품과 다를 수 있습니다. 상품을 누르면 알레르기 표시를 볼 수 있습니다.</p>
+      <details class="photo-credits">
+        <summary>사진 출처</summary>
+        <p>Wikimedia Commons의 사진을 잘라 크기를 줄였습니다.</p>
+        <ul>
+          <li>차돌 된장찌개: 이동원, <a href="https://commons.wikimedia.org/wiki/File:Doenjang-jjigae_4.jpg">원본</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+          <li>우삼겹 숙주볶음: naotakem, <a href="https://commons.wikimedia.org/wiki/File:Pork%2C_kimchee%2C_and_bean_sprout_stir_fry%2C_assorted_Korean_sides%2C_miso_soup_with_daikon_radish%2C_brown_rice_%E8%B1%9A%E3%83%92%E3%83%AC%E3%81%A8%E3%82%AD%E3%83%A0%E3%83%81%E3%81%A8%E3%82%82%E3%82%84%E3%81%97%E7%82%92%E3%82%81%E3%80%81%E9%9F%93%E5%9B%BD%E6%83%A3%E8%8F%9C%E3%80%81%E5%A4%A7%E6%A0%B9%E3%81%AE%E5%91%B3%E5%99%8C%E6%B1%81%E3%80%81%E7%8E%84%E7%B1%B3.jpg">원본</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li>아이용 순한 짜장: KFoodaddict, <a href="https://commons.wikimedia.org/wiki/File:Jajangmyeon_by_KFoodaddict.jpg">원본</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li>해물 순두부찌개: yummiec00kies, <a href="https://commons.wikimedia.org/wiki/File:Korean_stew-Sundubu_jjigae-01.jpg">원본</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li>매콤 닭갈비: Fumikas Sagisavas, <a href="https://commons.wikimedia.org/wiki/File:Chuncheon_sizzling_chicken_%28Dakgalbi%29.jpg">원본</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+          <li>버섯 들깨 칼국수: jslander, <a href="https://commons.wikimedia.org/wiki/File:Korean.noodle-Kalguksu-01.jpg">원본</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li>연어 간장 덮밥: ノボホショコロトソ, <a href="https://commons.wikimedia.org/wiki/File:Salmon_don_of_Nakau_01.jpg">원본</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+          <li>소불고기 전골: hyun chun kim, <a href="https://commons.wikimedia.org/wiki/File:Bulgogi-jeongol_1.jpg">원본</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+          <li>비건 두부 스테이크: Masahiko Satoh, <a href="https://commons.wikimedia.org/wiki/File:%E8%B1%86%E8%85%90%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD_%2810725311003%29.jpg">원본</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li>김치 볶음밥: Sharon Ang, <a href="https://commons.wikimedia.org/wiki/File:Kimchi_fried_rice.jpg">원본</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- 4. 조리 도우미: 상품을 고르고 질문 → POST /mealkit/cook -->
+    <section id="view-cook" class="mk-view" aria-labelledby="cook-title" hidden>
+      <h1 id="cook-title" tabindex="-1">요리하다 톡, 물어보세요</h1>
+      <p class="muted">밀키트를 고르고 물어보면 바로 답해 드려요. 최근 대화 3개를 기억해요.</p>
+      <div class="panel mk-cook">
+        <label class="mk-pick">밀키트
+          <select id="cook-kit"><option value="">상품을 골라 주세요</option></select>
+        </label>
+        <div id="cook-log" class="mk-log" aria-live="polite"></div>
+        <form id="cook-form" class="mk-cook-form">
+          <input name="question" type="text" maxlength="4000" placeholder="예: 양파는 언제 넣어요?" required aria-label="조리 질문">
+          <button type="submit" class="button" id="cook-submit">질문</button>
+        </form>
+        <p id="cook-status" role="status" class="status"></p>
+      </div>
+    </section>
+
+    <!-- 5. 한눈에 비교: 상품별 막대그래프 (라이브러리 없이 CSS로 그림) -->
+    <section id="view-compare" class="mk-view" aria-labelledby="chart-title" hidden>
+      <h1 id="chart-title" tabindex="-1">뭐가 더 빠를까?</h1>
+      <p class="muted">막대 색은 매운맛입니다. 초록은 안 매움, 빨강은 아주 매움.</p>
+      <div class="panel">
+        <div class="chart-tabs" role="group" aria-label="그래프 기준">
+          <button type="button" class="secondary chart-tab" data-metric="cook_min" aria-pressed="true">조리 시간</button>
+          <button type="button" class="secondary chart-tab" data-metric="price" aria-pressed="false">가격</button>
+        </div>
+        <div id="kit-chart" class="kit-chart" role="img" aria-label="밀키트 비교 그래프"></div>
+      </div>
+    </section>
+    <noscript>이 화면을 쓰려면 JavaScript를 켜 주세요.</noscript>
+  </main>
+</body>
+</html>

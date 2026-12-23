@@ -1,0 +1,19 @@
+# Internal course planning document
+/PLAN.md
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+outputs/
+
+!.env.example
+
+# 개인 작업 문서·연습 파일 (공개 저장소 제외)
+AGENTS.md
+MEALKIT_BRIEF.md
+PROJECT_REVIEW.md
+src/model/pilhunModel.py
+.vscode/
+backend_plan.md
+frontend_plan.md
