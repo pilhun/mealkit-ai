@@ -94,7 +94,9 @@ def save_chat(user_id: str, kind: str, question: str, answer: str, model: str, k
         "user_id": user_id, "type": kind, "question": question,
         "answer": answer, "model": model, "kit_id": kit_id,
     }
-    get_client().table("mk_chats").insert(record).execute()
+    rows = get_client().table("mk_chats").insert(record).execute().data
+    chat_id = rows[0].get("id") if rows and isinstance(rows[0], dict) else None
+    return chat_id if isinstance(chat_id, str) else None  # 12-24: 조리 답변 👍/👎에 쓸 기록 번호
 
 
 @database_operation

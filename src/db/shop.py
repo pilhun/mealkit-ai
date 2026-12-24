@@ -47,3 +47,9 @@ def list_orders(user_id: str | None = None):
 def create_confirmed_user(email: str, password: str):
     # 6. 인증 메일 없이 바로 쓸 수 있는 계정을 만들기 위한 코드 (서버 전용 키 사용)
     return get_client().auth.admin.create_user({"email": email, "password": password, "email_confirm": True})
+
+
+@database_operation
+def delete_order(order_id: int):
+    # 7. (12-24) 포인트 기록이 실패했을 때 방금 만든 주문을 되돌리기 위한 코드
+    get_client().table("mk_orders").delete().eq("order_id", order_id).execute()

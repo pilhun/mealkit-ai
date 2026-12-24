@@ -9,7 +9,7 @@ from supabase import AuthApiError
 
 from src.app import auth as auth_module
 from src.app.auth import current_user, is_admin, require_admin
-from src.db import shop
+from src.db import reward, shop
 from src.model.ShopModel import OrderCreate, SignupRequest
 
 # 1. 회원가입·주문(모의 결제)·지도 설정을 담당하는 라우터입니다. 기존 API는 건드리지 않습니다.
@@ -76,11 +76,26 @@ def create_order(body: OrderCreate, user_id: str = Depends(current_user)):
     ]
     subtotal = sum(item["price"] * item["qty"] for item in items)
     fee = shop.shipping_fee(subtotal)
+    # 5-1. (12-24 리워드 시험판) 포인트는 잔액 안에서, 상품 합계까지만 쓸 수 있습니다.
+    used = 0
+    if body.points_use:
+        if body.points_use > reward.point_balance(user_id):
+            raise HTTPException(400, "보유 포인트보다 많이 쓸 수 없어요.")
+        used = min(body.points_use, subtotal)
     order = {
         "user_id": user_id, "receiver": body.receiver, "request": body.request,
-        "subtotal": subtotal, "ship_fee": fee, "total": subtotal + fee,
+        "subtotal": subtotal, "ship_fee": fee, "total": subtotal + fee - used,
     }
-    return shop.save_order(order, items)
+    if used:
+        order["points_used"] = used
+    saved = shop.save_order(order, items)
+    if used:
+        try:
+            reward.add_points(user_id, -used, f"주문 #{saved['order_id']} 결제에 사용", order_id=saved["order_id"])
+        except Exception:
+            shop.delete_order(saved["order_id"])
+            raise
+    return saved
 
 
 @router.get("/mealkit/orders/me", tags=["밀키트 주문"], summary="내 주문 목록")

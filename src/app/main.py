@@ -9,6 +9,8 @@ import src.app.item_app as item ##요기
 from src.app.auth import router as auth_router
 from src.app.mealkit_app import router as mealkit_router
 from src.app.shop_app import router as shop_router
+from src.app.plus_app import router as plus_router
+from src.app.reward_app import router as reward_router
 from src.db.errors import DatabaseUnavailable, RecordNotFound
 
 app  =FastAPI(title="Total API Server")
@@ -19,6 +21,10 @@ app.include_router(auth_router)
 app.include_router(mealkit_router)
 # 회원가입·주문(모의 결제)·지도 설정 API를 연결합니다.
 app.include_router(shop_router)
+# 12-24 확장 기능(홍보 문구 고도화·피드백·FAQ·대시보드·사진 평가) API를 연결합니다.
+app.include_router(plus_router)
+# 12-24 고객 홍보 리워드 시험판(후기 공유·모의 포인트) API를 연결합니다.
+app.include_router(reward_router)
 
 
 @app.exception_handler(DatabaseUnavailable)
@@ -67,7 +73,12 @@ def main():
     return FileResponse(web_dir / "index.html")
 
 
-# 밀키트 전용 화면을 제공합니다.
+# 밀키트 화면: 12-24부터 한 페이지 새 화면(okki.html). 이전 화면은 /ui/mealkit-classic에 그대로 둡니다.
 @app.get("/ui/mealkit", include_in_schema=False)
 def mealkit_page():
+    return FileResponse(web_dir / "okki.html")
+
+
+@app.get("/ui/mealkit-classic", include_in_schema=False)
+def mealkit_classic_page():
     return FileResponse(web_dir / "mealkit.html")

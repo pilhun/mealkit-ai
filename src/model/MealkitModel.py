@@ -65,6 +65,8 @@ class MealkitRecommendations(BaseModel):
 class MealkitCookingAnswer(BaseModel):
     answer: str
     model: str
+    chat_id: str | None = None  # 12-24: 👍/👎 평가용 기록 번호
+    sources: list[str] = []  # 12-24: 답변에 참고한 가게 FAQ 질문
 
 
 class MealkitPromotionCopies(BaseModel):

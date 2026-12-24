@@ -21,6 +21,7 @@ class OrderCreate(BaseModel):
     items: list[OrderItem] = Field(min_length=1, max_length=20)
     receiver: str = Field(min_length=1, max_length=20)
     request: str = Field(default="", max_length=100)
+    points_use: int = Field(default=0, ge=0, le=1_000_000)  # 12-24 리워드 시험판: 쓸 포인트(모의)
 
     @field_validator("items")
     @classmethod

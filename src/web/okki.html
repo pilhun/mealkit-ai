@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오끼 - 오늘의 끼니</title>
+  <meta name="description" content="인원과 시간만 고르면 AI가 오늘 저녁 밀키트를 골라 드려요. 조리 중 궁금한 점도 바로 물어보세요.">
+  <link rel="stylesheet" href="/assets/okki.css?v=20261224b">
+  <script defer src="/assets/okki.js?v=20261224b"></script>
+</head>
+<body>
+  <a class="skip" href="#finder">본문으로 건너뛰기</a>
+
+  <!-- 1. 상단 바: 한 페이지 안의 구역으로 이동, 장바구니·계정·관리 -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="#top" aria-label="오끼 처음으로">오끼<span>오늘의 끼니</span></a>
+      <nav class="topnav" aria-label="구역 이동">
+        <a href="#finder">끼니 찾기</a>
+        <a href="#menu">메뉴</a>
+        <a href="#helper">조리 도우미</a>
+        <a href="#faq">자주 묻는 질문</a>
+        <a href="#store">매장</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="pill admin-only" id="open-admin">관리</button>
+        <button type="button" class="pill" id="open-account">로그인</button>
+        <button type="button" class="pill cart-pill" id="open-cart" aria-label="장바구니 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+          <span id="cart-count" class="badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 2. 첫 화면: 제목 + 바로 찾기 -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">퇴근길 3분, 저녁 고민 끝</p>
+          <h1>오늘 뭐 먹지?<br><em>오끼</em>가 골라 드려요</h1>
+          <p class="lead">인원과 시간만 알려 주세요. 가게에 있는 밀키트 중에서만 AI가 딱 맞는 두 가지를 골라 이유와 함께 보여 드려요.</p>
+          <ul class="promises" aria-label="오끼의 약속">
+            <li><b>10</b>가지 밀키트 안에서만 추천</li>
+            <li><b>3</b>문장 조리 도우미</li>
+            <li><b>3만 원</b> 이상 무료배송<small>(시연)</small></li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img class="plate p1" src="/assets/kits/bulgogi-jeongol.jpg" alt="">
+          <img class="plate p2" src="/assets/kits/jajangmyeon.jpg" alt="">
+          <img class="plate p3" src="/assets/kits/salmon-rice.jpg" alt="">
+          <span class="sticker">AI 추천</span>
+        </div>
+      </div>
+
+      <!-- 2-1. 끼니 찾기 카드 -->
+      <div class="wrap">
+        <form id="finder" class="finder" novalidate>
+          <div class="finder-row">
+            <fieldset class="field">
+              <legend>몇 분이 드세요?</legend>
+              <div class="seg" data-name="people">
+                <button type="button" data-value="1">혼밥</button>
+                <button type="button" data-value="2" aria-pressed="true">2인</button>
+                <button type="button" data-value="3">3인</button>
+                <button type="button" data-value="4">4인+</button>
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>조리 시간</legend>
+              <div class="seg" data-name="max_min">
+                <button type="button" data-value="10">10분</button>
+                <button type="button" data-value="20" aria-pressed="true">20분</button>
+                <button type="button" data-value="30">30분</button>
+                <button type="button" data-value="180">상관없음</button>
+              </div>
+            </fieldset>
+            <fieldset class="field grow">
+              <legend>빼고 싶은 재료</legend>
+              <div class="chips" id="dislike-chips">
+                <button type="button" data-dislike="새우">새우</button>
+                <button type="button" data-dislike="조개류">조개류</button>
+                <button type="button" data-dislike="돼지고기">돼지고기</button>
+                <button type="button" data-dislike="소고기">소고기</button>
+                <button type="button" data-dislike="밀">밀가루</button>
+                <button type="button" data-dislike="달걀">달걀</button>
+              </div>
+            </fieldset>
+          </div>
+          <div class="finder-row bottom">
+            <label class="switch"><input type="checkbox" name="spicy_ok"><span></span> 매운 것도 좋아요</label>
+            <details class="more">
+              <summary>더 자세히 말하기</summary>
+              <div class="more-grid">
+                <label>좋아하는 것 <input name="likes" placeholder="예: 국물, 아이 반찬" maxlength="200"></label>
+                <label>빼고 싶은 재료 직접 입력 <input name="dislikes_extra" placeholder="예: 오이, 버섯" maxlength="200"></label>
+                <label class="wide">하고 싶은 말 <input name="question" value="오늘 저녁으로 뭐가 좋을까요?" maxlength="300"></label>
+                <label>AI 모델
+                  <select name="provider"><option value="gemini">Gemini (기본)</option><option value="openai">GPT</option></select>
+                </label>
+              </div>
+            </details>
+            <button type="submit" class="cta" id="finder-submit">내 끼니 찾기 <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="status" id="finder-status" role="status"></p>
+        </form>
+
+        <!-- 2-2. 추천 결과 (같은 화면에서 바로 아래에 펼쳐짐) -->
+        <section id="picks" class="picks" hidden aria-live="polite">
+          <div class="picks-head">
+            <h2>오늘의 끼니 추천</h2>
+            <button type="button" class="link" id="picks-reset">조건 바꾸기</button>
+          </div>
+          <div class="picks-grid" id="picks-grid"></div>
+          <p class="tip" id="picks-tip"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- 3. 메뉴 -->
+    <section id="menu" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MENU</p>
+            <h2>오끼 밀키트</h2>
+          </div>
+          <div class="sorter" role="group" aria-label="정렬">
+            <button type="button" data-sort="kit_id" aria-pressed="true">추천순</button>
+            <button type="button" data-sort="cook_min">빠른 순</button>
+            <button type="button" data-sort="price">가격 낮은 순</button>
+          </div>
+        </div>
+        <div class="chips filters" id="filters" role="group" aria-label="분류"></div>
+        <div class="grid" id="menu-grid" aria-busy="true"></div>
+        <p class="status" id="menu-status" role="status"></p>
+      </div>
+    </section>
+
+    <!-- 4. 조리 도우미 소개 -->
+    <section id="helper" class="band helper">
+      <div class="wrap helper-grid">
+        <div>
+          <p class="eyebrow">COOKING HELPER</p>
+          <h2>요리하다 막히면,<br>바로 물어보세요</h2>
+          <p class="lead">고른 밀키트의 조리 순서와 가게 FAQ를 근거로 3문장 안에 답해요. 도움이 됐다면 👍 를 눌러 주세요. 다음 답변이 더 좋아져요.</p>
+          <div class="helper-actions">
+            <button type="button" class="cta" id="helper-open">조리 도우미 열기</button>
+            <button type="button" class="ghost" id="photo-open">📷 완성 사진 평가받기</button>
+          </div>
+        </div>
+        <ol class="helper-demo" aria-label="사용 예">
+          <li class="bubble me">양파는 언제 넣어요?</li>
+          <li class="bubble ai">된장을 푼 뒤 애호박과 함께 넣으세요. 한소끔 끓으면 차돌박이를 넣으면 됩니다.<span class="src">📎 가게 FAQ · 차돌박이는 언제 넣나요?</span></li>
+          <li class="bubble me">👍 도움이 됐어요</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. 자주 묻는 질문 (조리 도우미가 근거로 쓰는 가게 자료) -->
+    <section id="faq" class="band">
+      <div class="wrap narrow">
+        <p class="eyebrow">FAQ</p>
+        <h2>자주 묻는 질문</h2>
+        <p class="muted">조리 도우미도 이 내용을 참고해 답해요.</p>
+        <div id="faq-list" class="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- 6. 매장 -->
+    <section id="store" class="band store">
+      <div class="wrap store-grid">
+        <div class="store-card">
+          <p class="eyebrow">STORE</p>
+          <h2>오끼 내포점</h2>
+          <dl>
+            <dt>주소</dt><dd>충남 홍성군 홍북읍 내포신도시 (시연용 가상 매장)</dd>
+            <dt>영업</dt><dd>매일 10:00 ~ 21:00</dd>
+            <dt>배송</dt><dd>3만 원 이상 무료배송 (시연용)</dd>
+            <dt>문의</dt><dd>조리 도우미에게 물어보세요</dd>
+          </dl>
+          <a class="ghost" id="map-link" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/%EC%98%A4%EB%81%BC%20(%EA%B0%80%EC%83%81%20%EB%A7%A4%EC%9E%A5),36.6575,126.6735">카카오맵에서 보기 ↗</a>
+        </div>
+        <div class="map" id="map" role="img" aria-label="오끼 가상 매장 위치 지도"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><b>오끼</b> · KT Cloud TECH UP 생성형AI 5기 역량테스트 · 가게·상품·가격·주문은 모두 교육용 가상 데이터입니다.</p>
+      <p class="muted">사진은 비슷한 음식 예시(Wikimedia Commons), 제목 글꼴 주아(SIL OFL 1.1) · <a href="/ui/mealkit-classic">이전 화면</a> · <a href="/docs">API 문서</a></p>
+    </div>
+  </footer>
+
+  <!-- ── 옆에서 열리는 창(서랍)과 대화상자 ── -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- 7. 장바구니 -->
+  <aside class="drawer" id="cart" aria-labelledby="cart-title" hidden>
+    <header class="drawer-head"><h2 id="cart-title">장바구니</h2><button type="button" class="x" data-close aria-label="닫기">×</button></header>
+    <div class="drawer-body">
+      <div id="cart-list-step">
+        <div id="cart-items"></div>
+        <div id="cart-ship" class="ship"></div>
+      </div>
+      <form id="cart-checkout" hidden>
+        <p class="notice">시연용 주문입니다. 실제 이름·주소·전화번호는 넣지 마세요.</p>
+        <label>받는 분 별명 <input name="receiver" maxlength="20" required placeholder="예: 테스트1"></label>
+        <label>요청사항 <input name="request" maxlength="100" placeholder="예: 문 앞에 놓아 주세요"></label>
+        <div class="points-use" id="points-use">
+          <label>포인트 사용 <span class="muted small" id="points-have">보유 0P</span>
+            <span class="points-row"><input name="points_use" type="number" min="0" step="100" value="0" inputmode="numeric"><button type="button" class="ghost small" id="points-all">전액</button></span>
+          </label>
+        </div>
+        <p class="notice soft">💳 모의 결제 · 실제로 청구되지 않습니다.</p>
+      </form>
+      <div id="cart-done" hidden></div>
+    </div>
+    <footer class="drawer-foot" id="cart-foot">
+      <dl class="totals"><dt>상품</dt><dd id="cart-subtotal">0원</dd><dt>배송비</dt><dd id="cart-fee">0원</dd><dt class="pt" hidden>포인트</dt><dd class="pt" id="cart-points" hidden>0원</dd><dt class="sum">합계</dt><dd class="sum" id="cart-total">0원</dd></dl>
+      <p class="status" id="cart-status" role="status"></p>
+      <div class="row-actions">
+        <button type="button" class="ghost" id="cart-back" hidden>← 장바구니</button>
+        <button type="button" class="cta full" id="cart-next">주문하기</button>
+      </div>
+    </footer>
+  </aside>
+
+  <!-- 8. 조리 도우미 (대화 + 사진 평가) -->
+  <aside class="drawer wide" id="helper-drawer" aria-labelledby="helper-title" hidden>
+    <header class="drawer-head"><h2 id="helper-title">조리 도우미</h2><button type="button" class="x" data-close aria-label="닫기">×</button></header>
+    <div class="drawer-sub">
+      <label class="kit-select">밀키트 <select id="helper-kit"><option value="">밀키트를 골라 주세요</option></select></label>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-chat" aria-selected="true" aria-controls="pane-chat">💬 질문하기</button>
+        <button type="button" role="tab" id="tab-photo" aria-selected="false" aria-controls="pane-photo">📷 사진 평가</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="pane-chat" role="tabpanel" aria-labelledby="tab-chat">
+      <ol class="chat" id="chat-log" aria-live="polite"></ol>
+      <div class="chips quick" id="quick-questions"></div>
+    </div>
+    <div class="drawer-body" id="pane-photo" role="tabpanel" aria-labelledby="tab-photo" hidden>
+      <p class="muted">완성한 요리 사진을 올리면 조리 순서와 비교해 잘된 점과 팁을 알려 드려요. <b>사진은 저장하지 않아요.</b> (JPG·PNG·WEBP, 2MB 이하)</p>
+      <label class="drop" id="photo-drop">
+        <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp">
+        <span id="photo-drop-text">여기를 눌러 사진 고르기</span>
+        <img id="photo-preview" alt="올린 사진 미리보기" hidden>
+      </label>
+      <button type="button" class="cta full" id="photo-send" disabled>사진 평가받기</button>
+      <p class="status" id="photo-status" role="status"></p>
+      <div class="photo-result" id="photo-result" hidden></div>
+    </div>
+    <form class="drawer-foot chat-form" id="chat-form">
+      <input name="question" autocomplete="off" maxlength="500" placeholder="예: 양파는 언제 넣어요?" aria-label="조리 질문">
+      <button type="submit" class="cta" id="chat-send">보내기</button>
+      <p class="status" id="chat-status" role="status"></p>
+    </form>
+  </aside>
+
+  <!-- 9. 내 주문 -->
+  <aside class="drawer" id="orders" aria-labelledby="orders-title" hidden>
+    <header class="drawer-head"><h2 id="orders-title">내 주문</h2><button type="button" class="x" data-close aria-label="닫기">×</button></header>
+    <div class="drawer-body">
+      <div class="points-box" id="points-box"></div>
+      <p class="muted">모의 결제로 만든 시연용 주문입니다. 받은 상품의 <b>📣 후기 공유</b>를 하면 관리자 확인 후 포인트가 쌓여요.</p>
+      <div id="orders-list"></div>
+      <p class="status" id="orders-status" role="status"></p>
+    </div>
+    <footer class="drawer-foot"><button type="button" class="ghost full" id="logout">로그아웃</button></footer>
+  </aside>
+
+  <!-- 10. 관리 (관리자만 보임, 실제 권한 검사는 서버) -->
+  <dialog class="admin" id="admin" aria-labelledby="admin-title">
+    <header class="admin-head">
+      <h2 id="admin-title">오끼 관리</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-admin-tab="dash" aria-selected="true">📊 대시보드</button>
+        <button type="button" role="tab" data-admin-tab="promo" aria-selected="false">📣 홍보 문구</button>
+        <button type="button" role="tab" data-admin-tab="orders" aria-selected="false">📦 전체 주문</button>
+        <button type="button" role="tab" data-admin-tab="faq" aria-selected="false">❓ FAQ</button>
+        <button type="button" role="tab" data-admin-tab="shares" aria-selected="false">🎁 후기 공유</button>
+      </div>
+      <button type="button" class="x" id="admin-close" aria-label="닫기">×</button>
+    </header>
+    <div class="admin-body">
+      <section data-admin-pane="dash">
+        <div class="kpis" id="kpis"></div>
+        <div class="dash-grid">
+          <div class="panel"><h3>인기 상품 (주문 수량)</h3><div id="top-kits" class="bars"></div></div>
+          <div class="panel"><h3>AI 사용</h3><div id="ai-usage" class="bars"></div></div>
+        </div>
+        <p class="status" id="dash-status" role="status"></p>
+      </section>
+
+      <section data-admin-pane="promo" hidden>
+        <form id="promo-form" class="promo-form">
+          <label>상품 <select name="kit_id" id="promo-kit" required></select></label>
+          <fieldset><legend>채널</legend>
+            <label class="check"><input type="checkbox" name="channels" value="instagram" checked> 인스타그램</label>
+            <label class="check"><input type="checkbox" name="channels" value="daangn" checked> 당근</label>
+            <label class="check"><input type="checkbox" name="channels" value="blog"> 블로그</label>
+          </fieldset>
+          <fieldset><legend>말투</legend>
+            <label class="check"><input type="radio" name="tone" value="친근" checked> 친근</label>
+            <label class="check"><input type="radio" name="tone" value="정중"> 정중</label>
+            <label class="check"><input type="radio" name="tone" value="재치"> 재치</label>
+          </fieldset>
+          <button type="submit" class="cta" id="promo-submit">문구 만들기</button>
+        </form>
+        <p class="muted small">AI가 쓴 문구는 서버가 자동 검수합니다(상품 이름·가격·금지 표현). ⭐ 표시한 문구는 다음에 만들 때 예시로 쓰여요.</p>
+        <p class="status" id="promo-status" role="status"></p>
+        <div id="promo-result" class="promo-list"></div>
+        <h3 class="sub">최근 이력</h3>
+        <div id="promo-history" class="promo-list"></div>
+      </section>
+
+      <section data-admin-pane="orders" hidden>
+        <div id="admin-orders"></div>
+        <p class="status" id="admin-orders-status" role="status"></p>
+      </section>
+
+      <section data-admin-pane="faq" hidden>
+        <form id="faq-form" class="faq-form">
+          <label>상품 <select name="kit_id" id="faq-kit"><option value="">모든 상품 공통</option></select></label>
+          <label>질문 <input name="question" maxlength="200" required></label>
+          <label class="wide">답변 <input name="answer" maxlength="1000" required></label>
+          <label>키워드 (쉼표) <input name="keywords" maxlength="200" placeholder="예: 보관,냉장"></label>
+          <button type="submit" class="cta">FAQ 추가</button>
+        </form>
+        <p class="status" id="faq-status" role="status"></p>
+        <div id="admin-faqs" class="admin-faqs"></div>
+      </section>
+
+      <section data-admin-pane="shares" hidden>
+        <p class="notice">포인트도 경제적 대가라서 손님 게시물 <b>첫 부분</b>에 광고 표시가 있어야 해요. 링크를 열어 직접 확인한 뒤 승인해 주세요. (시험판 · 모의 포인트)</p>
+        <div class="chips" id="share-filter" role="group" aria-label="상태">
+          <button type="button" data-status="제출" aria-pressed="true">확인 대기</button>
+          <button type="button" data-status="승인" aria-pressed="false">승인</button>
+          <button type="button" data-status="반려" aria-pressed="false">반려</button>
+        </div>
+        <div id="admin-shares" class="promo-list"></div>
+        <p class="status" id="admin-shares-status" role="status"></p>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- 10-1. 후기 공유 (구매한 회원) -->
+  <dialog class="modal" id="share" aria-labelledby="share-title">
+    <form id="share-form" method="dialog">
+      <h2 id="share-title">후기 공유하고 포인트 받기</h2>
+      <p class="muted small" id="share-kit"></p>
+      <ol class="steps-mini"><li>내 소감 쓰기</li><li>AI가 다듬기</li><li>내 SNS에 올리고 주소 제출</li><li>관리자 확인 후 <b id="share-points">500P</b></li></ol>
+      <label>채널
+        <select name="channel"><option value="instagram">인스타그램</option><option value="daangn">당근</option><option value="blog">블로그</option></select>
+      </label>
+      <label>내 소감 (직접, 10~300자) <textarea name="comment" rows="3" minlength="10" maxlength="300" placeholder="예: 아이랑 같이 먹었는데 국물이 진하고 짜지 않았어요"></textarea></label>
+      <button type="button" class="ghost" id="share-draft">✨ AI로 다듬기</button>
+      <div id="share-step2" hidden>
+        <label>올릴 글 (고쳐도 돼요) <textarea name="body" rows="7" maxlength="3000"></textarea></label>
+        <p class="notice small">첫 줄의 <b>#광고 표시</b>는 지우지 마세요. 포인트를 받는 글은 법에 따라 광고임을 맨 앞에 밝혀야 해요.</p>
+        <p class="small" id="share-issues"></p>
+        <div class="row-actions"><button type="button" class="ghost" id="share-copy">글 복사</button></div>
+        <label>게시물 주소 (https) <input name="url" type="url" maxlength="300" placeholder="https://www.instagram.com/p/..."></label>
+      </div>
+      <p class="status" id="share-status" role="status"></p>
+      <div class="row-actions">
+        <button type="button" class="ghost" id="share-close">닫기</button>
+        <button type="submit" class="cta" id="share-submit" disabled>제출하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 11. 로그인·회원가입 -->
+  <dialog class="modal" id="login" aria-labelledby="login-title">
+    <form id="login-form" method="dialog">
+      <h2 id="login-title">로그인</h2>
+      <p class="muted" id="login-help">끼니 찾기와 조리 도우미는 로그인 없이 쓸 수 있어요. 주문할 때만 필요해요.</p>
+      <label>이메일 <input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호 <input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+      <p class="notice small" id="signup-note" hidden>시연용 서비스입니다. 실제로 쓰는 비밀번호는 넣지 마세요. (6자 이상)</p>
+      <p class="status" id="login-status" role="status"></p>
+      <div class="row-actions">
+        <button type="button" class="ghost" id="login-close">닫기</button>
+        <button type="submit" class="cta" id="login-submit">로그인</button>
+      </div>
+      <button type="button" class="link center" id="login-switch">처음이세요? 회원가입</button>
+    </form>
+  </dialog>
+
+  <!-- 12. 상품 자세히 -->
+  <dialog class="modal detail" id="detail" aria-labelledby="detail-title">
+    <div id="detail-body"></div>
+    <button type="button" class="x floating" id="detail-close" aria-label="닫기">×</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

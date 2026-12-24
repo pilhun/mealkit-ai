@@ -19,7 +19,8 @@ from src.api.mealkit_prompt import (
     with_allergen_notice,
 )
 from src.app.auth import bearer, current_user, require_admin
-from src.db import mealkit
+from src.db import mealkit, plus
+from src.db.errors import DatabaseUnavailable
 from src.model.MealkitModel import (
     MealkitCooking,
     MealkitCookingAnswer,
@@ -194,11 +195,24 @@ def cook(body: MealkitCooking, user_id: str = Depends(mealkit_visitor_id)):
     record = mealkit.get_kit(body.kit_id)
     kit = {field: record[field] for field in ("kit_id", "name", "ingredients", "allergens", "steps")}
     history = mealkit.recent_cooking_chats(user_id, body.kit_id)
-    result = call_model(cooking_prompt(kit, list(reversed(history)), body.question), body.provider)
+    examples, faqs = cooking_references(body.kit_id, body.question)
+    prompt = cooking_prompt(kit, list(reversed(history)), body.question, examples, faqs)
+    result = call_model(prompt, body.provider)
     sentences = re.split(r"(?<=[.!?。！？])\s+|\n+", result["answer"].replace(ALLERGEN_NOTICE, "").strip())
     answer = with_allergen_notice(" ".join(sentences[:3]))
-    mealkit.save_chat(user_id, "조리", body.question, answer, result["model"], body.kit_id)
-    return {"answer": answer, "model": result["model"]}
+    chat_id = mealkit.save_chat(user_id, "조리", body.question, answer, result["model"], body.kit_id)
+    return {"answer": answer, "model": result["model"], "chat_id": chat_id,
+            "sources": [faq["question"] for faq in faqs]}
+
+
+def cooking_references(kit_id: int, question: str):
+    # 10-1. (12-24) 👍 답변 예시와 질문에 맞는 FAQ를 가져옵니다. 실패해도 조리 답변은 계속합니다.
+    try:
+        examples = plus.helpful_examples(kit_id)
+        faqs = plus.search_faqs(plus.list_faqs(), kit_id, question)
+    except DatabaseUnavailable:
+        return [], []
+    return examples, faqs
 
 
 def parse_promotion(answer: str, kit: dict):
