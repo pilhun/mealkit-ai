@@ -31,6 +31,7 @@ py -3.12 -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn src.app.main:app --reload
+py -m uvicorn src.app.main:app --reload
 ```
 
 [홈](http://127.0.0.1:8000/)에서 로그인하고 [API 문서](http://127.0.0.1:8000/docs)에서 API를 확인할 수 있습니다. 배포 시작 명령도 `src.app.main:app`을 사용합니다.

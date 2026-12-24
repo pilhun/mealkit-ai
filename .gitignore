@@ -17,3 +17,5 @@ src/model/pilhunModel.py
 .vscode/
 backend_plan.md
 frontend_plan.md
+
+*.bak_*

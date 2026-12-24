@@ -3,7 +3,9 @@
 > 인원·시간·입맛을 말하면 AI가 **가게에 있는 밀키트 중에서만** 골라 주고, 조리 중 궁금한 점에도 답해 주는 생성형 AI 서비스입니다.
 > KT Cloud TECH UP 생성형AI 5기 · 3차 취업 준비 역량 테스트 개인 과제 (2026-12-23 ~ 2027-01-04)
 >
-> 🌐 배포 주소: https://(배포 후 기입).onrender.com/ui/mealkit
+> 🌐 배포 주소: https://mealkit-ai.onrender.com/ui/mealkit  
+> 📘 API 문서(Swagger): https://mealkit-ai.onrender.com/docs  
+> ⏱ 무료 서버라 한동안 접속이 없으면 잠듭니다. 첫 접속 때 50초쯤 기다려 주세요.
 
 ![대표 화면](docs/images/main.png)
 

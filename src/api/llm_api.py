@@ -4,7 +4,7 @@ from urllib.request import Request, urlopen
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)  # .env 값이 터미널에 남은 예전 값보다 우선 (12-23 관리자 ID 문제)
 
 
 def ask_llm(prompt, provider="openai"):
