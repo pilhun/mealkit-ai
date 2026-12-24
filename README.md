@@ -52,7 +52,7 @@ AI 채팅·게시판·상품(item) 관리는 수업(생성형AI 04 응용 앱)�
 
 | 구분 | 기술 |
 |---|---|
-| 🖥 Frontend | HTML · CSS · JavaScript (외부 라이브러리 없음, 그래프도 CSS로 직접 그림) |
+| 🖥 Frontend | HTML · CSS · JavaScript (그래프도 CSS로 직접 그림) · 카카오맵 JavaScript SDK(회사 소개 지도) |
 | ⚙️ Backend / 🤖 AI Service | Python 3.12 · FastAPI · Pydantic · Uvicorn |
 | 🗄 DB · 로그인 | Supabase (PostgreSQL, Row Level Security, Supabase Auth) |
 | 🧠 LLM | Google Gemini (기본) · OpenAI GPT (선택) |
@@ -66,11 +66,13 @@ AI 채팅·게시판·상품(item) 관리는 수업(생성형AI 04 응용 앱)�
       │  ② 추천 POST /mealkit/recommend      (공개, 손님 쿠키)
       │  ③ 조리 POST /mealkit/cook           (공개, 손님 쿠키)
       │  ④ 홍보 문구 POST /mealkit/promo     (관리자 토큰)
+      │  ⑤ 회원가입 POST /auth/signup → 주문 POST /mealkit/orders (회원 토큰, 모의 결제)
+      │  ⑥ 내 주문 GET /mealkit/orders/me · 전체 주문 GET /mealkit/admin/orders
       ▼
 [FastAPI 서버  src/app/main.py]
       │
-      ├─▶ [Supabase DB]   mk_kits(상품) · mk_chats(대화 기록)
-      │      └ 조건으로 후보 거르기 / 최근 조리 대화 3개 읽기 / 기록 저장
+      ├─▶ [Supabase DB]   mk_kits(상품) · mk_chats(대화 기록) · mk_orders(주문) · mk_order_items(주문 상품)
+      │      └ 조건으로 후보 거르기 / 최근 조리 대화 3개 읽기 / 기록 저장 / 주문 금액을 DB 가격으로 다시 계산
       │
       └─▶ [LLM Gemini·GPT]  후보 목록 + 조건 → JSON 추천
                             조리 순서 + 최근 대화 → 3문장 답변
@@ -91,6 +93,10 @@ AI 채팅·게시판·상품(item) 관리는 수업(생성형AI 04 응용 앱)�
 | `src/web/assets/kits/` | 상품 예시 사진 10장 (상품 이름과의 연결은 `mealkit.js`의 `kitPhotos`) |
 | `src/web/assets/fonts/` | 제목 글꼴 "주아"와 이용 조건(SIL OFL 1.1) |
 | `src/test/test_mealkit_api.py` | 자동 시험 |
+| `sql/shop_orders.sql` | 주문 표 만들기 (mk_orders, mk_order_items, 권한) |
+| `src/app/shop_app.py` · `src/db/shop.py` · `src/model/ShopModel.py` | 회원가입·주문 API, 주문 DB 읽기·쓰기, 주문 입력 검사 |
+| `src/web/assets/shop.js` | 장바구니·주문서·내 주문·회사 소개 지도 화면 |
+| `src/test/test_shop_api.py` | 회원가입·주문 자동 시험 |
 
 ## 6. 실행 방법
 
@@ -110,6 +116,9 @@ copy .env.example .env
 1. `sql/schema.sql` (수업 공통 표)
 2. `sql/mealkit.sql` (밀키트 표)
 3. `sql/mealkit_seed.sql` (가상 상품 10개, 다시 실행해도 중복 없음)
+4. `sql/shop_orders.sql` (주문 표)
+
+**카카오맵(선택)**: Kakao Developers 앱의 JavaScript 키를 `.env`의 `KAKAO_JS_KEY`에 넣고, JavaScript SDK 도메인에 `http://localhost:8000`, `http://127.0.0.1:8000`, 배포 주소를 등록한 뒤 카카오맵 사용 설정을 켭니다. 키가 없으면 지도 대신 "카카오맵에서 보기" 링크가 나옵니다.
 
 **계정 준비**: 손님 계정은 필요 없습니다. Supabase Authentication → Users에 관리자 계정을 만들고, 그 UID를 `.env`의 `AICHAT_ADMIN_USER_IDS`에 넣습니다.
 
@@ -179,7 +188,7 @@ copy .env.example .env
 | 새 표 저장이 권한 오류로 실패 | SQL에 `service_role` 권한(grant) 추가 |
 | 대화가 길어지면 토큰 비용 증가 | 같은 사용자·같은 상품의 최근 3개만 프롬프트에 포함 |
 
-**다음에 할 것**: 별점 후기와 좋은 답변 예시(Few-shot) 반영 · 완성 요리 사진 평가 · Render 배포
+**다음에 할 것**: 별점 후기와 좋은 답변 예시(Few-shot) 반영 · 완성 요리 사진 평가 · 실제 결제(PG) 연동과 주문 상태 관리
 
 ## 10. 사진·글꼴 출처
 
