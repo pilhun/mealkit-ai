@@ -41,13 +41,14 @@ async function api(path, method = "GET", payload) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(payload);
   }
-  if (accessToken && method !== "GET") options.headers.Authorization = "Bearer " + accessToken;
+  // 로그인 정보가 필요한 조회(내 주문 등)도 있어 GET에도 토큰을 함께 보냅니다.
+  if (accessToken) options.headers.Authorization = "Bearer " + accessToken;
   const response = await fetch(path, options);
   let data = null;
   try { data = await response.json(); } catch { data = null; }
   if (response.status === 401 && path !== "/auth/login") {
     logout();
-    throw new Error("관리자 로그인이 필요합니다. 오른쪽 위 관리자 로그인을 눌러 주세요.");
+    throw new Error("로그인이 필요합니다. 오른쪽 위 로그인을 눌러 주세요.");
   }
   if (!response.ok) {
     const detail = data && data.detail;
@@ -62,9 +63,11 @@ const loginDialog = byId("mk-login");
 const loginForm = byId("mk-login-form");
 
 function updateAccount() {
-  accountButton.textContent = accessToken ? "로그아웃" : "관리자 로그인";
-  // 관리자에게만 홍보 문구 버튼을 보여 줍니다. (실제 권한 검사는 서버가 합니다)
+  // 로그인하면 버튼이 "내 주문"으로 바뀝니다. 관리자에게만 홍보 문구·전체 주문을 보여 줍니다. (실제 권한 검사는 서버가 합니다)
+  accountButton.textContent = accessToken ? "내 주문" : "로그인";
+  document.body.classList.toggle("is-member", Boolean(accessToken));
   document.body.classList.toggle("is-admin", Boolean(accessToken) && sessionStorage.getItem("aichat.admin") === "true");
+  document.dispatchEvent(new CustomEvent("okki:account"));
 }
 
 function logout() {
@@ -74,28 +77,45 @@ function logout() {
   updateAccount();
 }
 
-accountButton.addEventListener("click", () => (accessToken ? logout() : loginDialog.showModal()));
+// 6-0. 로그인 창을 로그인/회원가입 두 가지로 쓰기 위한 코드
+function setLoginMode(mode) {
+  loginForm.dataset.mode = mode;
+  const signup = mode === "signup";
+  byId("mk-login-title").textContent = signup ? "회원가입" : "로그인";
+  byId("mk-login-submit").textContent = signup ? "가입하고 시작하기" : "로그인";
+  byId("mk-login-switch").textContent = signup ? "이미 계정이 있어요. 로그인" : "처음이세요? 회원가입";
+  byId("mk-signup-note").hidden = !signup;
+  loginForm.elements.password.autocomplete = signup ? "new-password" : "current-password";
+  byId("mk-login-status").textContent = "";
+}
+function openLogin(mode = "login", help) {
+  setLoginMode(mode);
+  if (help) byId("mk-login-help").textContent = help;
+  loginDialog.showModal();
+}
+byId("mk-login-switch").addEventListener("click", () => setLoginMode(loginForm.dataset.mode === "signup" ? "login" : "signup"));
+accountButton.addEventListener("click", () => (accessToken ? (location.hash = "#orders") : openLogin()));
+byId("mk-logout").addEventListener("click", () => { logout(); location.hash = "#recommend"; });
 byId("mk-login-close").addEventListener("click", () => loginDialog.close());
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const status = byId("mk-login-status");
   const submit = loginForm.querySelector('[type="submit"]');
   submit.disabled = true;
-  status.textContent = "로그인 중입니다.";
+  const signup = loginForm.dataset.mode === "signup";
+  status.textContent = signup ? "가입하는 중입니다." : "로그인 중입니다.";
   try {
-    const result = await api("/auth/login", "POST", Object.fromEntries(new FormData(loginForm)));
-    if (!result.is_admin) {
-      status.textContent = "관리자 계정이 아닙니다. 손님은 로그인 없이 이용할 수 있습니다.";
-      return;
-    }
+    const result = await api(signup ? "/auth/signup" : "/auth/login", "POST", Object.fromEntries(new FormData(loginForm)));
     accessToken = result.access_token;
     sessionStorage.setItem("aichat.accessToken", accessToken);
     sessionStorage.setItem("aichat.admin", String(Boolean(result.is_admin)));
     status.textContent = "";
     loginDialog.close();
     updateAccount();
+    document.dispatchEvent(new CustomEvent("okki:login"));
   } catch (error) {
-    status.textContent = error.message !== "Authentication required." ? "지금 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요." : "이메일과 비밀번호를 확인해 주세요.";
+    if (signup) status.textContent = error.message.startsWith("요청을 처리하지") ? "이메일 형식과 비밀번호(6자 이상)를 확인해 주세요." : error.message;
+    else status.textContent = error.message !== "Authentication required." ? "지금 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요." : "이메일과 비밀번호를 확인해 주세요.";
   } finally {
     loginForm.elements.password.value = "";
     submit.disabled = false;
@@ -133,7 +153,7 @@ function kitPhoto(kit) {
 }
 
 // 6-3. 메뉴에서 고른 화면 하나만 보여 주기 위한 코드 (주소의 # 뒤 이름으로 구분해 뒤로 가기도 됩니다)
-const views = ["recommend", "kits", "cook", "compare"];
+const views = ["recommend", "kits", "cook", "compare", "orders", "about"];
 function showView() {
   const wanted = location.hash.slice(1);
   const current = views.includes(wanted) ? wanted : "recommend";
@@ -143,6 +163,7 @@ function showView() {
     else link.removeAttribute("aria-current");
   }
   window.scrollTo(0, 0);
+  document.dispatchEvent(new CustomEvent("okki:view", { detail: current }));
 }
 window.addEventListener("hashchange", showView);
 
@@ -227,8 +248,11 @@ function productCard(kit) {
   const promoButton = textElement("button", "📣 홍보 문구 만들기", "secondary promo-button");
   promoButton.type = "button";
   promoButton.addEventListener("click", () => { detailDialog.close(); openPromo(kit); });
+  const cartButton = textElement("button", "🛒 담기", "button cart-add");
+  cartButton.type = "button";
+  cartButton.addEventListener("click", () => window.okki.addToCart(kit, cartButton));
   const cardActions = textElement("div", "", "kit-actions");
-  cardActions.append(cookButton, promoButton);
+  cardActions.append(cartButton, cookButton, promoButton);
   card.append(
     kitPhoto(kit),
     textElement("h3", kit.name),
@@ -480,6 +504,13 @@ function openPromo(kit) {
 promoRetry.addEventListener("click", makePromo);
 byId("mk-promo-close").addEventListener("click", () => promoDialog.close());
 promoDialog.addEventListener("close", () => { promoRequest += 1; });
+
+// 11-9. 장바구니·주문 화면(shop.js)과 함께 쓰는 도구를 모아 두기 위한 코드
+window.okki = {
+  api, textElement, priceFormat, kitPhoto, kitSummary, kitsById, openLogin,
+  token: () => accessToken,
+  addToCart: () => {},  // shop.js가 불러와지면 실제 담기 기능으로 바뀝니다.
+};
 
 // 12. 처음 화면을 준비하기 위한 코드
 moreButton.addEventListener("click", loadKits);

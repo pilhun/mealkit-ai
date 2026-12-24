@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/mealkit.css">
   <script defer src="/assets/mealkit.js"></script>
+  <script defer src="/assets/shop.js"></script>
 </head>
 <body class="mealkit">
   <header class="site-header">
@@ -17,23 +18,29 @@
         <a href="#kits" data-view="kits">전체 메뉴</a>
         <a href="#cook" data-view="cook">조리 톡</a>
         <a href="#compare" data-view="compare">비교</a>
+        <a href="#about" data-view="about">회사 소개</a>
       </nav>
-      <button type="button" class="secondary account-button" id="mk-account">관리자 로그인</button>
+      <div class="header-actions">
+        <button type="button" class="secondary cart-button" id="mk-cart-open" aria-label="장바구니 열기">🛒 <span id="cart-count">0</span></button>
+        <button type="button" class="secondary account-button" id="mk-account">로그인</button>
+      </div>
     </div>
   </header>
 
   <!-- 1. 관리자 로그인 창: 기존 화면과 같은 /auth/login API와 저장 위치를 씁니다. -->
   <dialog id="mk-login" class="mk-dialog" aria-labelledby="mk-login-title">
     <form id="mk-login-form" method="dialog">
-      <h2 id="mk-login-title">관리자 로그인</h2>
-      <p class="muted">가게 관리자 전용입니다. 끼니 찾기와 조리 톡은 로그인 없이 쓸 수 있습니다.</p>
+      <h2 id="mk-login-title">로그인</h2>
+      <p class="muted" id="mk-login-help">끼니 찾기와 조리 톡은 로그인 없이 쓸 수 있어요. 주문할 때만 로그인이 필요합니다.</p>
       <label>이메일 <input name="email" type="email" autocomplete="username" required></label>
-      <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label>
+      <label>비밀번호 <input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+      <p class="muted mk-small" id="mk-signup-note" hidden>시연용 서비스입니다. 실제로 쓰는 비밀번호는 넣지 마세요. 비밀번호는 6자 이상.</p>
       <p id="mk-login-status" role="status" class="status"></p>
       <div class="actions">
         <button type="button" class="secondary" id="mk-login-close">닫기</button>
-        <button type="submit" class="button">로그인</button>
+        <button type="submit" class="button" id="mk-login-submit">로그인</button>
       </div>
+      <p class="mk-switch"><button type="button" class="link-button" id="mk-login-switch">처음이세요? 회원가입</button></p>
     </form>
   </dialog>
 
@@ -54,6 +61,28 @@
     <div id="mk-detail-body"></div>
     <p class="mk-notice">※ 알레르기가 있다면 성분표를 꼭 확인하세요.</p>
     <div class="actions"><button type="button" class="secondary" id="mk-detail-close">닫기</button></div>
+  </dialog>
+
+  <!-- 1-3. 장바구니·주문서·주문 완료 창: 장바구니는 이 브라우저에 저장하고, 주문은 POST /mealkit/orders (모의 결제) -->
+  <dialog id="mk-cart" class="mk-dialog mk-cart" aria-labelledby="mk-cart-title">
+    <h2 id="mk-cart-title">장바구니</h2>
+    <div id="cart-step-list">
+      <div id="cart-items" class="cart-items"></div>
+      <div id="cart-ship" class="cart-ship"></div>
+      <dl class="cart-sum"><dt>상품 합계</dt><dd id="cart-subtotal">0원</dd><dt>배송비</dt><dd id="cart-fee">0원</dd><dt>결제 예정 금액</dt><dd id="cart-total">0원</dd></dl>
+    </div>
+    <form id="cart-step-checkout" class="cart-checkout" hidden>
+      <label>받는 분 (별명) <input name="receiver" maxlength="20" required placeholder="예: 오끼 손님"></label>
+      <label>요청사항 <input name="request" maxlength="100" placeholder="예: 문 앞에 놓아 주세요"></label>
+      <p class="mk-notice">시연용 모의 결제입니다. 실제 결제·배송은 되지 않으며, 주소·전화번호는 받지 않습니다.</p>
+    </form>
+    <div id="cart-step-done" class="cart-done" hidden></div>
+    <p id="cart-status" role="status" class="status"></p>
+    <div class="actions">
+      <button type="button" class="secondary" id="cart-close">닫기</button>
+      <button type="button" class="secondary" id="cart-back" hidden>장바구니로</button>
+      <button type="button" class="button" id="cart-next">주문하기</button>
+    </div>
   </dialog>
 
   <main class="wrap">
@@ -79,21 +108,29 @@
               <option value="4">4인</option><option value="5">5인</option><option value="6">6인</option>
             </select>
           </label>
-          <label>조리 시간 (분 이내)
-            <input name="max_min" type="number" min="1" max="180" value="20" required>
-          </label>
-          <label>빼고 싶은 재료
-            <input name="dislikes" type="text" placeholder="예: 새우, 오이" value="새우" maxlength="200">
-          </label>
-          <label>AI 모델
-            <select name="provider"><option value="gemini" selected>Gemini</option><option value="openai">GPT</option></select>
-          </label>
+          <div class="mk-field">
+            <label for="mk-max-min">조리 시간 (분 이내)</label>
+            <div class="chip-row" role="group" aria-label="조리 시간 빠르게 고르기">
+              <button type="button" class="chip" data-min="10">10분</button><button type="button" class="chip" data-min="20" aria-pressed="true">20분</button><button type="button" class="chip" data-min="30">30분</button><button type="button" class="chip" data-min="180">상관없음</button>
+            </div>
+            <input id="mk-max-min" name="max_min" type="number" min="1" max="180" value="20" required class="mk-min-input" aria-label="조리 시간 직접 입력(분)">
+          </div>
+          <div class="mk-field mk-wide">
+            <label for="mk-dislikes">빼고 싶은 재료</label>
+            <div class="chip-row" role="group" aria-label="자주 빼는 재료">
+              <button type="button" class="chip" data-dislike="새우">새우</button><button type="button" class="chip" data-dislike="조개류">조개류</button><button type="button" class="chip" data-dislike="돼지고기">돼지고기</button><button type="button" class="chip" data-dislike="소고기">소고기</button><button type="button" class="chip" data-dislike="우유">우유</button><button type="button" class="chip" data-dislike="땅콩">땅콩</button>
+            </div>
+            <input id="mk-dislikes" name="dislikes" type="text" placeholder="직접 입력: 예) 오이, 버섯" value="" maxlength="200">
+          </div>
         </div>
         <label class="mk-check"><input name="spicy_ok" type="checkbox"> 매운 것도 괜찮아요</label>
         <details id="recommend-more" class="mk-more">
           <summary>더 자세히 말하기</summary>
           <label>좋아하는 것 (쉼표로 구분)
             <input name="likes" type="text" placeholder="예: 국물, 한식" maxlength="200">
+          </label>
+          <label>AI 모델
+            <select name="provider"><option value="gemini" selected>Gemini</option><option value="openai">GPT</option></select>
           </label>
           <label>한마디 요청
             <textarea name="question" rows="2" maxlength="4000" required>퇴근하고 둘이 간단히 먹을 저녁 추천해 주세요.</textarea>
@@ -166,6 +203,39 @@
           <button type="button" class="secondary chart-tab" data-metric="price" aria-pressed="false">가격</button>
         </div>
         <div id="kit-chart" class="kit-chart" role="img" aria-label="밀키트 비교 그래프"></div>
+      </div>
+    </section>
+    <!-- 6. 내 주문: GET /mealkit/orders/me, 관리자는 전체 주문(GET /mealkit/admin/orders)도 봅니다 -->
+    <section id="view-orders" class="mk-view" aria-labelledby="orders-title" hidden>
+      <h1 id="orders-title" tabindex="-1">내 주문</h1>
+      <p class="muted">모의 결제로 만든 시연용 주문입니다. <button type="button" class="link-button" id="mk-logout">로그아웃</button></p>
+      <p id="orders-status" role="status" class="status"></p>
+      <div id="orders-list" class="order-list"></div>
+      <div class="admin-only">
+        <h2>전체 주문 (관리자)</h2>
+        <p id="admin-orders-status" role="status" class="status"></p>
+        <div id="admin-orders-list" class="order-list"></div>
+      </div>
+    </section>
+
+    <!-- 7. 회사 소개: 카카오맵(키가 없으면 지도 링크 카드로 대신) -->
+    <section id="view-about" class="mk-view" aria-labelledby="about-title" hidden>
+      <h1 id="about-title" tabindex="-1">오끼를 소개합니다</h1>
+      <p class="muted">퇴근길 한 끼 고민을 덜어 드리는 동네 밀키트 가게입니다. AI가 오늘 상황에 맞는 끼니를 골라 드리고, 요리하는 동안 옆에서 도와드려요.</p>
+      <div class="about-grid">
+        <div class="panel about-info">
+          <h2>매장 안내</h2>
+          <dl>
+            <dt>주소</dt><dd>충남 홍성군 홍북읍 내포신도시 (시연용 가상 매장)</dd>
+            <dt>영업시간</dt><dd>매일 10:00 ~ 21:00</dd>
+            <dt>배송</dt><dd>3만 원 이상 무료배송 (시연용)</dd>
+            <dt>문의</dt><dd>조리 톡에서 AI에게 물어보세요</dd>
+          </dl>
+          <a id="about-map-link" class="secondary map-link" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/%EC%98%A4%EB%81%BC%20(%EA%B0%80%EC%83%81%20%EB%A7%A4%EC%9E%A5),36.6575,126.6735">카카오맵에서 보기</a>
+        </div>
+        <div class="panel about-map-wrap">
+          <div id="mk-map" class="about-map" role="img" aria-label="오끼 가상 매장 위치 지도"></div>
+        </div>
       </div>
     </section>
     <noscript>이 화면을 쓰려면 JavaScript를 켜 주세요.</noscript>

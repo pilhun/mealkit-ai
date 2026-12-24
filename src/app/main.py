@@ -8,6 +8,7 @@ import src.app.board_app as board
 import src.app.item_app as item ##요기
 from src.app.auth import router as auth_router
 from src.app.mealkit_app import router as mealkit_router
+from src.app.shop_app import router as shop_router
 from src.db.errors import DatabaseUnavailable, RecordNotFound
 
 app  =FastAPI(title="Total API Server")
@@ -16,6 +17,8 @@ app.mount("/assets", StaticFiles(directory=web_dir / "assets"), name="assets")
 app.include_router(auth_router)
 # 밀키트 상품 API를 기존 서버에 연결합니다.
 app.include_router(mealkit_router)
+# 회원가입·주문(모의 결제)·지도 설정 API를 연결합니다.
+app.include_router(shop_router)
 
 
 @app.exception_handler(DatabaseUnavailable)
